@@ -70,7 +70,7 @@ jobs:
 
       - name: Generate Android project
         run: |
-          node -e "const p=require('./app.json');p.expo.version='2.0.7';p.expo.android.versionCode=25;require('fs').writeFileSync('app.json',JSON.stringify(p))"
+          node -e "const p=require('./app.json');p.expo.version='2.0.8';p.expo.android.versionCode=26;require('fs').writeFileSync('app.json',JSON.stringify(p))"
           npx expo prebuild --platform android --clean --no-install
 
       - name: Build APK
@@ -80,11 +80,11 @@ jobs:
           ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Collect release
-        run: cp android/app/build/outputs/apk/release/app-release.apk ISPPOS-2.0.7.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk ISPPOS-2.0.8.apk
       - uses: actions/upload-artifact@v4
         with:
           name: ISPPOS-integration
-          path: ISPPOS-2.0.7.apk
+          path: ISPPOS-2.0.8.apk
           compression-level: 0
           if-no-files-found: error
           retention-days: 5

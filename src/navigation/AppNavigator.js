@@ -44,7 +44,6 @@ import OperationsScreen from '../screens/OperationsScreen';
 import NewInvoiceScreen   from '../screens/NewInvoiceScreen';
 import NewCollectionScreen from '../screens/NewCollectionScreen';
 import AssignWalletScreen  from '../screens/AssignWalletScreen';
-import PrintSalesScreen from '../screens/PrintSalesScreen';
 import AddBatchScreen     from '../screens/AddBatchScreen';
 import NewPOSScreen       from '../screens/NewPOSScreen';
 import EditPOSScreen      from '../screens/EditPOSScreen';
@@ -363,7 +362,6 @@ function createStack(Component, name, title) {
         <Stack.Screen name="InvoiceDetail" component={InvoiceDetailScreen} options={{ title: 'تفاصيل الفاتورة', ...commonHeaderOptions }} />
         <Stack.Screen name="NewInvoice" component={NewInvoiceScreen} options={{ title: 'فاتورة جديدة', ...commonHeaderOptions }} />
         <Stack.Screen name="NewCollection" component={NewCollectionScreen} options={{ title: 'إضافة تحصيل', ...commonHeaderOptions }} />
-        <Stack.Screen name="PrintSales" component={PrintSalesScreen} options={{ title: 'إدارة طباعة الكروت', ...commonHeaderOptions }} />
         <Stack.Screen name="AddBatch" component={AddBatchScreen} options={{ title: 'إضافة دفعة', ...commonHeaderOptions }} />
         <Stack.Screen name="NewPOS" component={NewPOSScreen} options={{ title: 'إضافة نقطة', ...commonHeaderOptions }} />
         <Stack.Screen name="EditPOS" component={EditPOSScreen} options={{ title: 'تعديل نقطة', ...commonHeaderOptions }} />

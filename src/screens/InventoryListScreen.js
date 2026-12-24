@@ -1,3 +1,4 @@
+import PrintSalesScreen from './PrintSalesScreen';
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, RefreshControl, Alert, ScrollView, Modal, TextInput, KeyboardAvoidingView, Platform, TouchableOpacity } from 'react-native';
 import { useTheme } from '../theme';
@@ -27,6 +28,7 @@ export default function InventoryScreen({ navigation }) {
   const [globalTotals, setGlobalTotals] = useState({ total: 0, sold: 0, remaining: 0 });
   const [activeTab, setActiveTab] = useState('pending');
   const [selectedCatId, setSelectedCatId] = useState(null);
+  const [incoming, setIncoming] = useState(false);
   const canAddBatch = ['admin', 'manager'].includes(user?.role)
     && canAccess('Inventory', 'can_add');
 
@@ -208,13 +210,7 @@ export default function InventoryScreen({ navigation }) {
         onAction={selectedPhase?.status !== 'closed' && canAddBatch ? () => navigation.push('AddBatch') : undefined}
       />
 
-      {canAddBatch && <TouchableOpacity accessibilityRole="button" onPress={() => navigation.push('PrintSales')}
-        style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 10, padding: 13, backgroundColor: colors.card }}>
-        <Feather name="printer" color={colors.primary} size={19} />
-        <Text style={{ color: colors.primary, fontWeight: '800' }}>إدارة طباعة الكروت</Text>
-        <Text style={{ flex: 1, textAlign: 'right', fontSize: 12, color: colors.t3 }}>الربط والدفعات المعلّقة</Text>
-        <Feather name="chevron-left" size={16} color={colors.t3} />
-      </TouchableOpacity>}
+
       {/* Category Filter Chips */}
       <View style={{ backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.xs }}>
@@ -250,7 +246,9 @@ export default function InventoryScreen({ navigation }) {
       >
 
 
-        {filtered.length === 0
+        {canAddBatch && activeTab==='pending' && !selectedCatId &&
+          <PrintSalesScreen inventory cats={cats} search={search} onVisible={setIncoming} />}
+        {filtered.length === 0 && incoming && canAddBatch && activeTab==='pending' && !selectedCatId ? null : filtered.length === 0
           ? <Empty icon="box" title="لا توجد دفعات متوفرة" action="إضافة أول دفعة" onAction={() => navigation.navigate('AddBatch')} />
           : filtered.map(batch => {
             const catObj = cats.find(c => c.id === batch.category_id);

@@ -1,3 +1,4 @@
+import PrintSalesScreen from './PrintSalesScreen';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
@@ -58,6 +59,7 @@ function Picker({ label, options, value, onChange, placeholder, s, colors, disab
 
 const TABS = [
   { key: 'phases',     label: 'المراحل',       icon: 'layers' },
+  { key: 'printing', label: 'ربط الطباعة', icon: 'printer' },
   { key: 'memberships', label: 'إدارة مستخدمي المشروع', icon: 'users' },
   { key: 'users',      label: 'المستخدمون',    icon: 'users' },
   { key: 'categories', label: 'الفئات',        icon: 'tag' },
@@ -97,6 +99,7 @@ export default function AdminScreen({ navigation }) {
       </ScrollView>
 
       {tab === 'phases'     && <PhasesTab s={s} navigation={navigation} />}
+      {tab === 'printing' && <PrintSalesScreen />}
       {tab === 'memberships' && <ProjectMembershipsTab s={s} />}
       {tab === 'users'      && <UsersTab s={s} />}
       {tab === 'categories' && <CategoriesTab s={s} />}

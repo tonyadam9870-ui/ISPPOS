@@ -81,10 +81,17 @@ begin
  elsif p_action='revoke' then
   update print_bridge.links set revoked=now() where id=(p_body->>'id')::uuid and project_id=p_project and revoked is null;
   return '{"ok":true}';
- elsif p_action in ('approve','ignore') then
+ elsif p_action in ('approve','ignore','restore') then
   select x.* into i from print_bridge.inbox x join print_bridge.links l on l.id=x.link_id
     where x.id=(p_body->>'id')::uuid and l.project_id=p_project for update of x;
   if i.id is null then raise exception 'invalid_item'; end if;
+  if p_action='restore' then
+   if i.state='ignored' and i.inventory_id is null then
+    update print_bridge.inbox set state='pending',decided_at=null,decided_by=null where id=i.id;
+    return '{"state":"pending"}';
+   end if;
+   return jsonb_build_object('state',i.state);
+  end if;
   if i.state='approved' then
    select * into stock from public.batches where id=i.inventory_id and project_id=p_project;
    return jsonb_build_object('state','approved','batch',to_jsonb(stock));
@@ -108,7 +115,7 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',network,'created',created_at) order by created_at desc),'[]') into active_links
    from print_bridge.links where project_id=p_project and revoked is null;
   select coalesce(jsonb_agg(to_jsonb(t) order by t.received desc),'[]') into items from
-   (select x.id,x.label,x.cards,x.tier,x.printed,x.received,x.state,x.sheets,l.network,b.batch_number
+   (select x.id,x.label,x.cards,x.tier,x.issued,x.printed,x.received,x.state,x.sheets,l.network,b.batch_number
     from print_bridge.inbox x join print_bridge.links l on l.id=x.link_id left join public.batches b on b.id=x.inventory_id
     where l.project_id=p_project and x.state=case when p_body->>'state' in ('approved','ignored') then p_body->>'state' else 'pending' end
     order by x.received desc,x.id limit 50 offset greatest(0,coalesce((p_body->>'offset')::int,0))) t;
