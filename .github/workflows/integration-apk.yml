@@ -1,0 +1,90 @@
+name: Integration APK
+on:
+  push:
+    branches: [integration/print-sales-batches]
+    paths: ['.github/workflows/integration-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: true
+      EXPO_NO_TELEMETRY: 1
+      NODE_OPTIONS: --max_old_space_size=4096
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4096m -Dorg.gradle.daemon=false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4.0.4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ensure Android NDK 25.1.8937393
+        shell: bash
+        run: |
+          set -e
+          NDK_VERSION="25.1.8937393"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+
+          if [ -f "${SDK_ROOT}/ndk/${NDK_VERSION}/source.properties" ]; then
+            echo "NDK ${NDK_VERSION} is already installed."
+            exit 0
+          fi
+
+          yes | sdkmanager --licenses >/dev/null || true
+
+          for ATTEMPT in 1 2 3; do
+            echo "Installing NDK ${NDK_VERSION} (attempt ${ATTEMPT}/3)..."
+            rm -rf "${SDK_ROOT}/ndk/${NDK_VERSION}" "${SDK_ROOT}/.temp" || true
+            if sdkmanager --install "ndk;${NDK_VERSION}"; then
+              if [ -f "${SDK_ROOT}/ndk/${NDK_VERSION}/source.properties" ]; then
+                echo "NDK ${NDK_VERSION} installed successfully."
+                exit 0
+              fi
+            fi
+            sleep $((ATTEMPT * 10))
+          done
+
+          echo "Failed to install NDK ${NDK_VERSION} after 3 attempts."
+          exit 1
+
+      - name: Generate Android project
+        run: |
+          node -e "const p=require('./app.json');p.expo.version='2.0.7';p.expo.android.versionCode=25;require('fs').writeFileSync('app.json',JSON.stringify(p))"
+          npx expo prebuild --platform android --clean --no-install
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Collect release
+        run: cp android/app/build/outputs/apk/release/app-release.apk ISPPOS-2.0.7.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ISPPOS-integration
+          path: ISPPOS-2.0.7.apk
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 5
