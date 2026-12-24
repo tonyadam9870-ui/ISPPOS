@@ -348,3 +348,14 @@ export const grantSystemAdmin = async ({ target_user_id }) => {
   await fetchSystemUsers();
   return result;
 };
+
+// Reuse the current login for this fixed RPC only. Restored sessions may reauthenticate in the screen.
+export async function printSalesRequest(projectId, action, body, fallback) {
+  const auth = fallback || requireActorParams();
+  const { data, error } = await withTimeout(supabase.rpc('print_sales_admin', {
+    p_username: auth.p_actor_username, p_password: auth.p_actor_password,
+    p_project: projectId, p_action: action, p_body: body || {},
+  }), 30000);
+  if (error || !data) throw new Error(error?.message || 'unavailable');
+  return data;
+}

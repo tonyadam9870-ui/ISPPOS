@@ -208,6 +208,13 @@ export default function InventoryScreen({ navigation }) {
         onAction={selectedPhase?.status !== 'closed' && canAddBatch ? () => navigation.push('AddBatch') : undefined}
       />
 
+      {canAddBatch && <TouchableOpacity accessibilityRole="button" onPress={() => navigation.push('PrintSales')}
+        style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 10, padding: 13, backgroundColor: colors.card }}>
+        <Feather name="printer" color={colors.primary} size={19} />
+        <Text style={{ color: colors.primary, fontWeight: '800' }}>إدارة طباعة الكروت</Text>
+        <Text style={{ flex: 1, textAlign: 'right', fontSize: 12, color: colors.t3 }}>الربط والدفعات المعلّقة</Text>
+        <Feather name="chevron-left" size={16} color={colors.t3} />
+      </TouchableOpacity>}
       {/* Category Filter Chips */}
       <View style={{ backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.xs }}>
